@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}
+{% block content %}
+
+<div class="container">
+    <div class="border rounded p-4 m-4">
+        <p class="display-4 pl-4 ml-4">My Card</p>
+        <hr>
+        <table class="table">
+            <thead>
+                <tr id="row-{{card.product.id}}">
+                    <th>Sr.no</th>
+                    <th>Image</th>
+                    <th>Product Name</th>
+                    <th>Q</th>
+                    <th>Price</th>
+                    <th></th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for card in card %}
+                
+                
+
+            <tr>
+                <td>{{forloop.counter}}</td>
+                <td><image Style="height: 80px;" class="rounded-circle" src="{{card.product.image.url}}" alt=""></td>
+                <td>{{card.product.name}}</td>
+                <td>{{card.quantity}}</td>
+                <td>Rs.{{card.product.price}}</td>
+
+                <td><input type="button" pid="{{card.product.id}}" class="minus-card btn btn-primary" value="-"></td>
+                <td><span id="quantity-{{card.product.id}}">{{card.quantity}}</span></td>
+                <td><input type="button" pid="{{card.product.id}}" class="plus-card btn btn-primary" value="+"></td>
+                <td><input type="button" pid="{{card.product.id}}" class="btn btn-danger btn-sm delete-card" value="Delete"></td>
+            </tr>
+            </tbody>
+            {% endfor %}
+        </table>
+        <hr>
+        <div class="m-3 p-3">
+            <a href="#" class="btn btn-outline-info border rounded col-lg-3 float-right">Check Out</a>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+    {% comment %} plus  {% endcomment %}
+$(document).ready(function () {
+    $('.plus-card').click(function () {
+        var id = $(this).attr("pid").toString();
+        console.log("Plus clicked for product ID:", id);
+        $.ajax({
+            type: "GET", // ing
+            url: "/plus_card",
+            data: {
+                prod_id: id
+            },
+            success: function (data) {
+                console.log("Response:", data);
+                //  Update quantity in the DOM
+                $('#quantity-' + id).text(data.quantity);
+            },
+            error: function (xhr, status, error) {
+                console.error("AJAX error:", error);
+            }
+        });
+    });
+});
+
+{% comment %} minus  {% endcomment %}
+$(document).ready(function () {
+    $('.minus-card').click(function () {
+        var id = $(this).attr("pid").toString();
+        console.log("Minus clicked for product ID:", id);
+        $.ajax({
+            type: "GET", // ing
+            url: "/minus_card",
+            data: {
+                prod_id: id
+            },
+            success: function (data) {
+                console.log("Response:", data);
+                //  Update quantity in the DOM
+                $('#quantity-' + id).text(data.quantity);
+            },
+            error: function (xhr, status, error) {
+                console.error("AJAX error:", error);
+            }
+        });
+    });
+});
+
+{% comment %} Delete {% endcomment %}
+$(document).ready(function () {
+    $('.minus-card').click(function () {
+        var id = $(this).attr("pid").toString();
+        console.log("Minus clicked for product ID:", id);
+        var eml = $(this); // wrap in jQuery
+
+        $.ajax({
+            type: "POST",
+            url: "/delete_card/",
+            data: {
+                prod_id: id,
+                csrfmiddlewaretoken: $('input[name=csrfmiddlewaretoken]').val()
+            },
+            success: function (data) {
+                console.log("Response:", data);
+                eml.closest("tr").fadeOut(); // fade out the row
+            },
+            error: function (xhr, status, error) {
+                console.error("AJAX error:", error);
+            }
+        });
+    });
+});
+
+</script>
+
+
+{% endblock  %}
+{% endblock  %}
